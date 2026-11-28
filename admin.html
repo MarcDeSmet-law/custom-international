@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -7,193 +6,277 @@
 <title>Custom International | Admin Portal</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-*{box-sizing:border-box}
-body{margin:0;background:#f2f4f8;color:#17243a;font-family:Arial,sans-serif}
-header{background:#10213b;color:white;padding:22px}
-header h2{margin:0}
-main{max-width:950px;margin:30px auto;padding:16px}
-.card{background:white;padding:24px;margin-bottom:20px;border-radius:14px;box-shadow:0 3px 15px #0000000d}
-h2,h3{margin-top:0}
-input,select,textarea{width:100%;padding:13px;margin:8px 0 16px;border:1px solid #ccd2dc;border-radius:7px;font-size:15px}
-button{background:#173b60;color:white;border:0;padding:13px 20px;border-radius:7px;font-size:15px;cursor:pointer}
-.secondary{background:#68788c}
-.hidden{display:none}
-.message{margin-top:12px;white-space:pre-wrap}
-label{font-weight:bold}
+:root{--navy:#10213b;--blue:#1d456d;--gold:#c7a45b;--bg:#f3f5f8;--ink:#17243a;--muted:#68788c;--line:#dce2e9}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px Arial,sans-serif}
+header{background:var(--navy);color:#fff;padding:20px 18px;border-bottom:3px solid var(--gold)}
+header h2{margin:0;font-size:20px;letter-spacing:.5px}header p{margin:6px 0 0;color:#d4deea;font-size:13px}
+main{max-width:1100px;margin:24px auto;padding:0 14px 40px}.card{background:#fff;padding:22px;margin:0 0 18px;border-radius:13px;box-shadow:0 3px 15px #0000000b}
+h2,h3{margin:0 0 14px}h2{font-size:21px}h3{font-size:17px}.muted,.hint{color:var(--muted);font-size:13px;line-height:1.5}
+label{display:block;font-weight:700;font-size:13px;margin:12px 0 5px}
+input,select,textarea{width:100%;padding:12px;margin:0 0 7px;border:1px solid #ccd4df;border-radius:7px;font-size:15px;background:#fff;color:var(--ink)}
+textarea{min-height:86px;resize:vertical}button{background:var(--blue);color:#fff;border:0;padding:11px 16px;border-radius:7px;font-size:14px;font-weight:700;cursor:pointer;margin:5px 5px 5px 0}
+button.gold{background:#9c7937}button.gray{background:#68788c}button.red{background:#a43d3d}button:disabled{opacity:.55;cursor:not-allowed}
+.hidden{display:none!important}.message{margin-top:10px;white-space:pre-wrap;line-height:1.5;font-size:14px}.success{color:#176b43}.error{color:#a12626}
+.nav{display:flex;flex-wrap:wrap;gap:7px;margin:0 0 18px}.nav button{margin:0;background:#e7edf4;color:#173653}.nav button.active{background:var(--blue);color:white}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.grid .full{grid-column:1/-1}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.shipment{border:1px solid var(--line);padding:14px;border-radius:9px;margin:10px 0}.shipment strong{display:block;margin-bottom:5px}.shipment small{color:var(--muted);display:block;line-height:1.5}
+.thumbgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;margin-top:12px}
+.thumb{border:1px solid var(--line);border-radius:8px;padding:7px;overflow:hidden}.thumb img{width:100%;height:110px;object-fit:cover;border-radius:5px}.thumb p{font-size:12px;overflow-wrap:anywhere}
+@media(max-width:650px){.grid{grid-template-columns:1fr}.card{padding:17px}header h2{font-size:18px}}
 </style>
 </head>
 <body>
-<header><h2>CUSTOM INTERNATIONAL — ADMIN</h2></header>
+<header><h2>CUSTOM INTERNATIONAL — ADMIN</h2><p>Shipment management portal</p></header>
 <main>
 <section class="card" id="login">
 <h2>Administrator Sign In</h2>
-<label>Email address</label>
-<input id="email" type="email" placeholder="Administrator email">
-<label>Password</label>
-<input id="password" type="password" placeholder="Password">
-<button onclick="signIn()">Sign In</button>
-<div class="message" id="loginMessage"></div>
+<p class="muted">Sign in with the administrator account already registered for this portal.</p>
+<label>Email address</label><input id="email" type="email" autocomplete="username" placeholder="Administrator email">
+<label>Password</label><input id="password" type="password" autocomplete="current-password" placeholder="Password">
+<button onclick="signIn()">Sign In</button><div class="message" id="loginMessage"></div>
 </section>
 
-<section class="hidden" id="dashboard">
+<section id="workspace" class="hidden">
 <div class="card">
-<h2>Shipment Administration</h2>
-<p>Create a shipment and generate its tracking code automatically.</p>
-<button class="secondary" onclick="signOut()">Sign Out</button>
+<div class="row"><div><h2>Shipment Administration</h2><div class="muted" id="signedInAs"></div></div><button class="gray" onclick="signOut()">Sign Out</button></div>
 </div>
+<nav class="nav">
+<button id="nav-list" class="active" onclick="showPanel('list')">Shipments</button>
+<button id="nav-create" onclick="showPanel('create')">Create Shipment</button>
+<button id="nav-edit" onclick="showPanel('edit')">Edit Shipment</button>
+<button id="nav-events" onclick="showPanel('events')">Tracking History</button>
+<button id="nav-images" onclick="showPanel('images')">Shipment Pictures</button>
+</nav>
 
-<div class="card">
+<section class="card panel" id="panel-list">
+<div class="row"><div><h3>All Shipments</h3><p class="muted">Search by tracking code, sender or receiver.</p></div><button onclick="loadShipments()">Refresh List</button></div>
+<input id="search" placeholder="Search shipments..." oninput="renderShipments()">
+<div id="shipmentList" class="message">Loading shipments...</div>
+</section>
+
+<section class="card panel hidden" id="panel-create">
 <h3>Create New Shipment</h3>
-
-<label>Sender name</label>
-<input id="sender" placeholder="Sender name">
-
-<label>Receiver name</label>
-<input id="receiver" placeholder="Receiver name">
-
-<label>Origin country</label>
-<select id="origin">
-<option value="">Select origin country</option>
-</select>
-
-<label>Destination country</label>
-<select id="destination">
-<option value="">Select destination country</option>
-</select>
-
-<label>Shipment description</label>
-<textarea id="description" placeholder="Describe the shipment"></textarea>
-
-<label>Carrier</label>
-<input id="carrier" placeholder="Carrier or shipping company">
-
-<label>Shipment status</label>
-<select id="status">
-<option>Shipment Registered</option>
-<option>Processing</option>
-<option>In Transit</option>
-<option>Arrived at Facility</option>
-<option>Customs Clearance</option>
-<option>Out for Delivery</option>
-<option>Delivered</option>
-<option>On Hold</option>
-</select>
-
-<label>Estimated delivery</label>
-<input id="delivery" type="date">
-
-<button onclick="createShipment()">Create Shipment</button>
-<div class="message" id="createMessage"></div>
+<p class="muted">A unique tracking code is generated automatically when you save.</p>
+<div class="grid">
+<div><label>Sender name</label><input id="sender" placeholder="Sender name"></div>
+<div><label>Receiver name</label><input id="receiver" placeholder="Receiver name"></div>
+<div><label>Origin country</label><select id="origin"><option value="">Select origin country</option></select></div>
+<div><label>Destination country</label><select id="destination"><option value="">Select destination country</option></select></div>
+<div><label>Carrier</label><input id="carrier" placeholder="Carrier or shipping company"></div>
+<div><label>Estimated delivery</label><input id="delivery" type="date"></div>
+<div class="full"><label>Shipment description</label><textarea id="description" placeholder="Describe the shipment"></textarea></div>
+<div class="full"><label>Shipment status</label><select id="status"><option>Shipment Registered</option><option>Processing</option><option>In Transit</option><option>Arrived at Facility</option><option>Customs Clearance</option><option>Out for Delivery</option><option>Delivered</option><option>On Hold</option></select></div>
 </div>
+<button class="gold" onclick="createShipment()">Create Shipment</button><div class="message" id="createMessage"></div>
+</section>
+
+<section class="card panel hidden" id="panel-edit">
+<h3>Edit Shipment Details</h3>
+<label>Select shipment</label><select id="editShipment" onchange="fillEditForm()"><option value="">Choose a shipment</option></select>
+<div id="editFields" class="hidden">
+<div class="grid">
+<div><label>Sender name</label><input id="editSender"></div><div><label>Receiver name</label><input id="editReceiver"></div>
+<div><label>Origin country</label><select id="editOrigin"></select></div><div><label>Destination country</label><select id="editDestination"></select></div>
+<div><label>Carrier</label><input id="editCarrier"></div><div><label>Estimated delivery</label><input id="editDelivery" type="date"></div>
+<div class="full"><label>Description</label><textarea id="editDescription"></textarea></div>
+<div class="full"><label>Status</label><select id="editStatus"><option>Shipment Registered</option><option>Processing</option><option>In Transit</option><option>Arrived at Facility</option><option>Customs Clearance</option><option>Out for Delivery</option><option>Delivered</option><option>On Hold</option></select></div>
+</div>
+<button class="gold" onclick="saveShipmentEdits()">Save Changes</button>
+<button class="gray" onclick="openTrackingPreview()">Preview Customer Tracking Page</button>
+<div class="message" id="editMessage"></div></div>
+</section>
+
+<section class="card panel hidden" id="panel-events">
+<h3>Tracking History</h3>
+<label>Select shipment</label><select id="eventShipment" onchange="loadEvents()"><option value="">Choose a shipment</option></select>
+<div id="eventList" class="message"></div>
+<div id="eventForm" class="hidden">
+<label>New status</label><select id="eventStatus"><option>Shipment Registered</option><option>Processing</option><option>In Transit</option><option>Arrived at Facility</option><option>Customs Clearance</option><option>Out for Delivery</option><option>Delivered</option><option>On Hold</option></select>
+<label>Location</label><input id="eventLocation" placeholder="City, facility or country">
+<label>Update description</label><textarea id="eventDescription" placeholder="Add a short tracking update"></textarea>
+<button class="gold" onclick="addEvent()">Add Tracking Update</button><div class="message" id="eventMessage"></div>
+</div>
+</section>
+
+<section class="card panel hidden" id="panel-images">
+<h3>Shipment Pictures</h3>
+<p class="hint">Pictures are stored in a private storage bucket. They can be viewed and managed here by an administrator; they are not currently exposed on the public tracking page.</p>
+<label>Select shipment</label><select id="imageShipment" onchange="loadImages()"><option value="">Choose a shipment</option></select>
+<div id="imageTools" class="hidden">
+<label>Choose picture files</label><input id="imageFiles" type="file" accept="image/*" multiple>
+<label>Caption (optional)</label><input id="imageCaption" placeholder="Short picture description">
+<button class="gold" onclick="uploadImages()">Upload Selected Pictures</button>
+<div class="message" id="imageMessage"></div><div id="imageGrid" class="thumbgrid"></div>
+</div>
+</section>
 </section>
 </main>
 
 <script>
-const SUPABASE_URL = "https://ngtdxfxddfohbelwohnv.supabase.co";
-const SUPABASE_KEY = "sb_publishable_hzosLf8ek59Xxs7Mos5qIQ_EEvPJ-78";
-const db = window.supabase.createClient(
-  SUPABASE_URL.replace(/\s/g,""),
-  SUPABASE_KEY
-);
-
-const countries = [
-"Australia","Belgium","Brazil","Canada","China","France",
-"Germany","Ghana","India","Ireland","Italy","Japan",
-"Netherlands","Poland","Saudi Arabia","Singapore",
-"South Africa","Spain","Turkey","United Arab Emirates",
-"United Kingdom","United States"
-];
-
-["origin","destination"].forEach(id=>{
-  const select=document.getElementById(id);
-  countries.forEach(country=>{
-    const option=document.createElement("option");
-    option.value=country;
-    option.textContent=country;
-    select.appendChild(option);
-  });
-});
+const SUPABASE_URL="https://ngtdxfxddfohbelwohnv.supabase.co";
+const SUPABASE_KEY="sb_publishable_hzosLf8ek59Xxs7Mos5qIQ_EEvPJ-78";
+const BUCKET="shipment-images";
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+const countries=["Australia","Belgium","Brazil","Canada","China","France","Germany","Ghana","India","Ireland","Italy","Japan","Netherlands","Poland","Saudi Arabia","Singapore","South Africa","Spain","Turkey","United Arab Emirates","United Kingdom","United States"];
+let shipments=[];
+let selectedImageRecords=[];
+function msg(id,text,kind=""){const el=document.getElementById(id);el.textContent=text;el.className="message "+kind;}
+function fillCountrySelect(id){const s=document.getElementById(id);s.innerHTML='<option value="">Select country</option>';countries.forEach(c=>{const o=document.createElement("option");o.value=c;o.textContent=c;s.appendChild(o);});}
+["origin","destination","editOrigin","editDestination"].forEach(fillCountrySelect);
 
 async function signIn(){
-  const message=document.getElementById("loginMessage");
-  message.textContent="Signing in...";
-  const {data,error}=await db.auth.signInWithPassword({
-    email:document.getElementById("email").value.trim(),
-    password:document.getElementById("password").value
-  });
-  if(error){message.textContent=error.message;return;}
-
-  const {data:admin,error:adminError}=await db
-    .from("admin_users")
-    .select("user_id")
-    .eq("user_id",data.user.id)
-    .maybeSingle();
-
-  if(adminError || !admin){
-    await db.auth.signOut();
-    message.textContent="This account is not registered as an administrator.";
-    return;
-  }
-
-  document.getElementById("login").classList.add("hidden");
-  document.getElementById("dashboard").classList.remove("hidden");
+ msg("loginMessage","Signing in...");
+ const {data,error}=await db.auth.signInWithPassword({email:document.getElementById("email").value.trim(),password:document.getElementById("password").value});
+ if(error){msg("loginMessage",error.message,"error");return;}
+ const {data:admin,error:adminError}=await db.from("admin_users").select("user_id").eq("user_id",data.user.id).maybeSingle();
+ if(adminError||!admin){await db.auth.signOut();msg("loginMessage","This account is not registered as an administrator.","error");return;}
+ document.getElementById("login").classList.add("hidden");
+ document.getElementById("workspace").classList.remove("hidden");
+ document.getElementById("signedInAs").textContent="Signed in as "+data.user.email;
+ await loadShipments();
 }
-
-function generateTrackingCode(){
-  const chars="ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
-  const bytes=new Uint8Array(20);
-  crypto.getRandomValues(bytes);
-  return "SHIP-"+Array.from(bytes,b=>chars[b%chars.length]).join("");
+async function restoreSession(){
+ const {data:{session}}=await db.auth.getSession();
+ if(!session)return;
+ const {data:admin}=await db.from("admin_users").select("user_id").eq("user_id",session.user.id).maybeSingle();
+ if(admin){document.getElementById("login").classList.add("hidden");document.getElementById("workspace").classList.remove("hidden");document.getElementById("signedInAs").textContent="Signed in as "+session.user.email;await loadShipments();}
 }
-
+function generateTrackingCode(){const chars="ABCDEFGHJKLMNPQRSTUVWXYZ23456789";const bytes=new Uint8Array(24);crypto.getRandomValues(bytes);return "SHIP-"+Array.from(bytes,b=>chars[b%chars.length]).join("");}
 async function createShipment(){
-  const message=document.getElementById("createMessage");
-  const {data:{user}}=await db.auth.getUser();
-  if(!user){message.textContent="Please sign in again.";return;}
-
-  const origin=document.getElementById("origin").value;
-  const destination=document.getElementById("destination").value;
-
-  if(!origin || !destination){
-    message.textContent="Please select both countries.";
-    return;
-  }
-
-  const shipment={
-    tracking_code:generateTrackingCode(),
-    sender_name:document.getElementById("sender").value.trim(),
-    receiver_name:document.getElementById("receiver").value.trim(),
-    origin_country:origin,
-    destination_country:destination,
-    description:document.getElementById("description").value.trim(),
-    carrier:document.getElementById("carrier").value.trim(),
-    status:document.getElementById("status").value,
-    estimated_delivery:document.getElementById("delivery").value || null
-  };
-
-  if(!shipment.sender_name || !shipment.receiver_name){
-    message.textContent="Please enter the sender and receiver names.";
-    return;
-  }
-
-  message.textContent="Saving shipment...";
-  const {data,error}=await db.from("shipments")
-    .insert(shipment)
-    .select("tracking_code")
-    .single();
-
-  if(error){
-    message.textContent="Could not save shipment: "+error.message;
-    return;
-  }
-
-  message.textContent="Shipment created successfully.\nTracking code: "+data.tracking_code;
+ const origin=document.getElementById("origin").value,destination=document.getElementById("destination").value;
+ const sender_name=document.getElementById("sender").value.trim(),receiver_name=document.getElementById("receiver").value.trim();
+ if(!sender_name||!receiver_name||!origin||!destination){msg("createMessage","Please complete sender, receiver, origin and destination.","error");return;}
+ const shipment={tracking_code:generateTrackingCode(),sender_name,receiver_name,origin_country:origin,destination_country:destination,description:document.getElementById("description").value.trim(),carrier:document.getElementById("carrier").value.trim(),status:document.getElementById("status").value,estimated_delivery:document.getElementById("delivery").value||null};
+ msg("createMessage","Saving shipment...");
+ const {data,error}=await db.from("shipments").insert(shipment).select("*").single();
+ if(error){msg("createMessage","Could not save shipment: "+error.message,"error");return;}
+ const {error:eventError}=await db.from("tracking_events").insert({shipment_id:data.id,status:data.status,location:data.origin_country,description:"Shipment record created"});
+ if(eventError){msg("createMessage","Shipment saved. Initial tracking update could not be added: "+eventError.message,"error");}
+ else{msg("createMessage","Shipment created successfully.\nTracking code: "+data.tracking_code,"success");}
+ ["sender","receiver","description","carrier","delivery"].forEach(id=>document.getElementById(id).value="");
+ await loadShipments();
 }
-
-async function signOut(){
-  await db.auth.signOut();
-  location.reload();
+async function loadShipments(){
+ const {data,error}=await db.from("shipments").select("id,tracking_code,sender_name,receiver_name,origin_country,destination_country,status,estimated_delivery,created_at").order("created_at",{ascending:false}).limit(500);
+ if(error){msg("shipmentList","Could not load shipments: "+error.message,"error");return;}
+ shipments=data||[];renderShipments();populateShipmentSelectors();
 }
+function renderShipments(){
+ const term=(document.getElementById("search")?.value||"").toLowerCase();
+ const list=document.getElementById("shipmentList");
+ const matches=shipments.filter(s=>[s.tracking_code,s.sender_name,s.receiver_name].join(" ").toLowerCase().includes(term));
+ if(!matches.length){list.textContent="No matching shipments found.";return;}
+ list.innerHTML="";
+ matches.forEach(s=>{
+  const item=document.createElement("div");item.className="shipment";
+  const strong=document.createElement("strong");strong.textContent=s.tracking_code;
+  const small=document.createElement("small");small.textContent=(s.sender_name||"")+" → "+(s.receiver_name||"")+" | "+s.origin_country+" → "+s.destination_country+" | "+s.status;
+  const btn=document.createElement("button");btn.textContent="Manage";btn.onclick=()=>{document.getElementById("editShipment").value=s.id;document.getElementById("eventShipment").value=s.id;document.getElementById("imageShipment").value=s.id;fillEditForm();showPanel("edit");};
+  item.append(strong,small,btn);list.appendChild(item);
+ });
+}
+function populateShipmentSelectors(){
+ ["editShipment","eventShipment","imageShipment"].forEach(id=>{
+  const el=document.getElementById(id),current=el.value;el.innerHTML='<option value="">Choose a shipment</option>';
+  shipments.forEach(s=>{const o=document.createElement("option");o.value=s.id;o.textContent=s.tracking_code+" — "+s.receiver_name;el.appendChild(o);});
+  if(shipments.some(s=>s.id===current))el.value=current;
+ });
+}
+function showPanel(name){
+ document.querySelectorAll(".panel").forEach(p=>p.classList.add("hidden"));
+ document.getElementById("panel-"+name).classList.remove("hidden");
+ document.querySelectorAll(".nav button").forEach(b=>b.classList.remove("active"));
+ document.getElementById("nav-"+name).classList.add("active");
+ if(name==="list")loadShipments();
+ if(name==="events"&&document.getElementById("eventShipment").value)loadEvents();
+ if(name==="images"&&document.getElementById("imageShipment").value)loadImages();
+}
+function fillEditForm(){
+ const s=shipments.find(x=>x.id===document.getElementById("editShipment").value);
+ const fields=document.getElementById("editFields");
+ if(!s){fields.classList.add("hidden");return;}
+ fields.classList.remove("hidden");
+ document.getElementById("editSender").value=s.sender_name||"";
+ document.getElementById("editReceiver").value=s.receiver_name||"";
+ document.getElementById("editOrigin").value=s.origin_country||"";
+ document.getElementById("editDestination").value=s.destination_country||"";
+ document.getElementById("editCarrier").value=s.carrier||"";
+ document.getElementById("editDelivery").value=s.estimated_delivery||"";
+ document.getElementById("editDescription").value=s.description||"";
+ document.getElementById("editStatus").value=s.status||"Shipment Registered";
+}
+async function saveShipmentEdits(){
+ const id=document.getElementById("editShipment").value,s=shipments.find(x=>x.id===id);if(!s)return;
+ const updates={sender_name:document.getElementById("editSender").value.trim(),receiver_name:document.getElementById("editReceiver").value.trim(),origin_country:document.getElementById("editOrigin").value,destination_country:document.getElementById("editDestination").value,carrier:document.getElementById("editCarrier").value.trim(),estimated_delivery:document.getElementById("editDelivery").value||null,description:document.getElementById("editDescription").value.trim(),status:document.getElementById("editStatus").value,updated_at:new Date().toISOString()};
+ if(!updates.sender_name||!updates.receiver_name||!updates.origin_country||!updates.destination_country){msg("editMessage","Sender, receiver and both countries are required.","error");return;}
+ msg("editMessage","Saving changes...");
+ const {error}=await db.from("shipments").update(updates).eq("id",id);
+ if(error){msg("editMessage","Could not update shipment: "+error.message,"error");return;}
+ if(updates.status!==s.status){const {error:e}=await db.from("tracking_events").insert({shipment_id:id,status:updates.status,location:updates.destination_country,description:"Shipment status updated"});if(e){msg("editMessage","Shipment updated, but history entry failed: "+e.message,"error");await loadShipments();return;}}
+ msg("editMessage","Shipment details updated.","success");await loadShipments();fillEditForm();
+}
+function openTrackingPreview(){const s=shipments.find(x=>x.id===document.getElementById("editShipment").value);if(s)window.open("tracking-details.html?ref="+encodeURIComponent(s.tracking_code),"_blank");}
+async function loadEvents(){
+ const id=document.getElementById("eventShipment").value,box=document.getElementById("eventList"),form=document.getElementById("eventForm");
+ if(!id){box.textContent="";form.classList.add("hidden");return;}
+ form.classList.remove("hidden");box.textContent="Loading history...";
+ const {data,error}=await db.from("tracking_events").select("status,location,description,created_at").eq("shipment_id",id).order("created_at",{ascending:false});
+ if(error){box.textContent="Could not load history: "+error.message;return;}
+ box.innerHTML="";
+ if(!data?.length){box.textContent="No tracking updates yet.";return;}
+ data.forEach(e=>{const p=document.createElement("p");p.textContent=new Date(e.created_at).toLocaleString()+" — "+e.status+" — "+(e.location||"")+" — "+(e.description||"");box.appendChild(p);});
+}
+async function addEvent(){
+ const id=document.getElementById("eventShipment").value;if(!id)return;
+ const status=document.getElementById("eventStatus").value,location=document.getElementById("eventLocation").value.trim(),description=document.getElementById("eventDescription").value.trim();
+ if(!location||!description){msg("eventMessage","Enter the location and update description.","error");return;}
+ msg("eventMessage","Saving update...");
+ const {error}=await db.from("tracking_events").insert({shipment_id:id,status,location,description});
+ if(error){msg("eventMessage","Could not save update: "+error.message,"error");return;}
+ const {error:updateError}=await db.from("shipments").update({status,updated_at:new Date().toISOString()}).eq("id",id);
+ if(updateError){msg("eventMessage","History saved, but shipment status could not be updated: "+updateError.message,"error");}
+ else{msg("eventMessage","Tracking update added.","success");document.getElementById("eventLocation").value="";document.getElementById("eventDescription").value="";await loadShipments();await loadEvents();}
+}
+async function loadImages(){
+ const id=document.getElementById("imageShipment").value,tools=document.getElementById("imageTools"),grid=document.getElementById("imageGrid");
+ if(!id){tools.classList.add("hidden");return;}tools.classList.remove("hidden");grid.textContent="Loading pictures...";
+ const {data,error}=await db.from("shipment_images").select("id,storage_path,caption,created_at").eq("shipment_id",id).order("created_at",{ascending:false});
+ if(error){grid.textContent="Could not load pictures: "+error.message+" (Run the supplied Supabase setup SQL first.)";return;}
+ selectedImageRecords=data||[];grid.innerHTML="";
+ if(!selectedImageRecords.length){grid.textContent="No pictures uploaded for this shipment yet.";return;}
+ for(const record of selectedImageRecords){
+  const {data:urlData,error:urlError}=await db.storage.from(BUCKET).createSignedUrl(record.storage_path,3600);
+  const card=document.createElement("div");card.className="thumb";
+  if(!urlError&&urlData?.signedUrl){const img=document.createElement("img");img.src=urlData.signedUrl;img.alt=record.caption||"Shipment picture";card.appendChild(img);}
+  const caption=document.createElement("p");caption.textContent=record.caption||"Shipment picture";card.appendChild(caption);
+  const del=document.createElement("button");del.className="red";del.textContent="Delete";del.onclick=()=>deleteImage(record);card.appendChild(del);grid.appendChild(card);
+ }
+}
+async function uploadImages(){
+ const id=document.getElementById("imageShipment").value,files=[...(document.getElementById("imageFiles").files||[])],caption=document.getElementById("imageCaption").value.trim();
+ if(!id||!files.length){msg("imageMessage","Choose a shipment and at least one picture.","error");return;}
+ for(const file of files){if(!file.type.startsWith("image/")){msg("imageMessage","Only image files are allowed.","error");return;}if(file.size>8*1024*1024){msg("imageMessage","Each picture must be 8 MB or smaller.","error");return;}}
+ msg("imageMessage","Uploading pictures...");
+ for(const file of files){
+  const safeName=file.name.replace(/[^a-zA-Z0-9._-]/g,"_");const path=id+"/"+Date.now()+"-"+crypto.randomUUID()+"-"+safeName;
+  const {error:uploadError}=await db.storage.from(BUCKET).upload(path,file,{upsert:false,contentType:file.type});
+  if(uploadError){msg("imageMessage","Upload failed: "+uploadError.message,"error");return;}
+  const {error:recordError}=await db.from("shipment_images").insert({shipment_id:id,storage_path:path,caption});
+  if(recordError){await db.storage.from(BUCKET).remove([path]);msg("imageMessage","Picture uploaded but its record could not be saved: "+recordError.message,"error");return;}
+ }
+ document.getElementById("imageFiles").value="";msg("imageMessage","Picture upload complete.","success");await loadImages();
+}
+async function deleteImage(record){
+ if(!confirm("Delete this shipment picture?"))return;
+ const {error:storageError}=await db.storage.from(BUCKET).remove([record.storage_path]);
+ if(storageError){msg("imageMessage","Could not delete picture: "+storageError.message,"error");return;}
+ const {error}=await db.from("shipment_images").delete().eq("id",record.id);
+ if(error){msg("imageMessage","Picture file deleted, but its record could not be removed: "+error.message,"error");return;}
+ msg("imageMessage","Picture deleted.","success");await loadImages();
+}
+async function signOut(){await db.auth.signOut();location.reload();}
+restoreSession();
 </script>
 </body>
 </html>
