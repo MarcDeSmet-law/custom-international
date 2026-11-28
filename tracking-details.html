@@ -6,10 +6,96 @@
 <div class="top"><span>Custom International · International Trade &amp; Shipment Support</span><span>✉ support@custom.international</span></div><header><div class="brand">Custom International<small>International trade &amp; shipment support</small></div></header><nav><a href="index.html">Home</a><a href="track.html">Track shipment</a><a href="index.html#countries">Countries</a><a href="index.html#contact">Contact</a></nav>
 <main><a class="back" href="track.html">← Back to tracking</a><h1>Shipment details</h1><p class="subtitle">Shipment progress information for the reference you entered.</p><div class="panel" id="details" aria-live="polite">Loading shipment details…</div></main><footer>Custom International · <a href="mailto:support@custom.international">support@custom.international</a></footer>
 <script>
-const params=new URLSearchParams(location.search),country=params.get('country')||'',ref=(params.get('ref')||'').trim().toUpperCase(),root=document.getElementById('details');
-function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-if(!ref){root.innerHTML='<div class="error">No shipment reference was provided. <a href="track.html">Return to tracking</a>.</div>'}
-else if(ref==='CI-BE-2026-8K4P-29QX'&&country==='Belgium'){
-root.innerHTML=`<div class="sample">EXAMPLE SHIPMENT</div><h2>Shipment overview</h2><dl><dt>Tracking reference</dt><dd>CI-BE-2026-8K4P-29QX</dd><dt>Origin</dt><dd>Antwerp, Belgium</dd><dt>Destination</dt><dd>Lagos, Nigeria</dd><dt>Shipment type</dt><dd>General cargo — household electronics</dd><dt>Carrier</dt><dd>Example Freight Service</dd><dt>Current status</dt><dd><strong>In transit — awaiting document review</strong></dd><dt>Last update</dt><dd>27 November 2026</dd></dl><h2>Tracking history</h2><ol class="timeline"><li><strong>24 November 2026 — Shipment information received</strong><br>Shipment details were recorded in the tracking system.</li><li><strong>25 November 2026 — Cargo accepted</strong><br>The carrier recorded the cargo as received at the origin facility in Antwerp.</li><li><strong>26 November 2026 — Export processing</strong><br>Export documentation was recorded as submitted for review.</li><li><strong>27 November 2026 — In transit / document review pending</strong><br>The example record indicates that the shipment is moving through the international transport process while documents are reviewed.</li></ol><h2>What happens next?</h2><div class="next"><strong>Next expected step: Completion of document review.</strong><p>Following review, the next milestones may include confirmation of transport, arrival in Nigeria, any applicable customs assessment or inspection, release for onward delivery, and final delivery confirmation. Actual steps and timing depend on the carrier and relevant authorities.</p></div><p style="font-size:12px;color:#64748b;margin-top:18px">This is an example shipment record, not a live carrier or customs update.</p>`;
-}else{let records=[];try{records=JSON.parse(localStorage.getItem('customInternationalRecords')||'[]')}catch(e){}const item=records.find(x=>String(x.ref||'').toUpperCase()===ref&&x.country===country&&x.public===true&&x.verified===true&&x.sample!==true);if(!item){root.innerHTML='<div class="error">No public tracking update is currently available for this reference. Please check the country and reference, or contact <a href="mailto:support@custom.international">support</a>.</div>'}else{const hist=(item.history||[]).map(h=>`<li><strong>${esc(h.date)}</strong><br>${esc(h.status)}</li>`).join('');root.innerHTML=`<h2>Shipment overview</h2><dl><dt>Tracking reference</dt><dd>${esc(item.ref)}</dd><dt>Country</dt><dd>${esc(item.country)}</dd><dt>Current status</dt><dd><strong>${esc(item.status)}</strong></dd><dt>Last updated</dt><dd>${esc(item.updated)}</dd><dt>Latest update</dt><dd>${esc(item.notes||'—')}</dd><dt>Information source</dt><dd>${esc(item.source||'Verified logistics update')}</dd></dl><h2>Tracking history</h2><ol class="timeline">${hist||'<li>No history updates are available.</li>'}</ol><p style="font-size:12px;color:#64748b">Shipment information supplied or verified by the listed logistics source. This is not an official customs decision or government clearance notice.</p>`}}
+const SUPABASE_URL = 'https://ngtdxfxddfohbelwohnv.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_hzosLf8ek59Xxs7Mos5qIQ_EEvPJ-78';
+
+const params = new URLSearchParams(location.search);
+const ref = (params.get('ref') || params.get('tracking_code') || '').trim().toUpperCase();
+const root = document.getElementById('details');
+
+function esc(value) {
+  return String(value ?? '').replace(/[&<>"']/g, char => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+  })[char]);
+}
+
+function formatDate(value) {
+  if (!value) return '—';
+  const date = new Date(value);
+  return Number.isNaN(date.getTime()) ? esc(value) : date.toLocaleString(undefined, {
+    year: 'numeric', month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit'
+  });
+}
+
+async function supabaseGet(table, query) {
+  const response = await fetch(`${SUPABASE_URL}/rest/v1/${table}?${query}`, {
+    method: 'GET',
+    headers: {
+      apikey: SUPABASE_KEY,
+      Authorization: `Bearer ${SUPABASE_KEY}`,
+      Accept: 'application/json'
+    }
+  });
+  if (!response.ok) throw new Error(`Supabase request failed: ${response.status}`);
+  return response.json();
+}
+
+function showError(message) {
+  root.innerHTML = `<div class="error">${message}</div>`;
+}
+
+async function loadShipment() {
+  if (!ref) {
+    showError('No tracking code was provided. <a href="track.html">Return to tracking</a>.');
+    return;
+  }
+
+  root.textContent = 'Loading shipment details…';
+  try {
+    const shipmentQuery = new URLSearchParams({
+      select: 'id,tracking_code,sender_name,receiver_name,origin_country,destination_country,description,carrier,status,estimated_delivery,created_at,updated_at',
+      tracking_code: `eq.${ref}`,
+      limit: '1'
+    });
+    const shipments = await supabaseGet('shipments', shipmentQuery.toString());
+    const shipment = shipments[0];
+
+    if (!shipment) {
+      showError('No shipment was found for this tracking code. Please check the code and try again, or contact <a href="mailto:support@custom.international">support</a>.');
+      return;
+    }
+
+    const eventQuery = new URLSearchParams({
+      select: 'status,location,description,created_at',
+      shipment_id: `eq.${shipment.id}`,
+      order: 'created_at.desc'
+    });
+    const events = await supabaseGet('tracking_events', eventQuery.toString());
+
+    const fields = [
+      ['Tracking code', shipment.tracking_code], ['Sender', shipment.sender_name],
+      ['Receiver', shipment.receiver_name], ['Origin', shipment.origin_country],
+      ['Destination', shipment.destination_country], ['Shipment description', shipment.description],
+      ['Carrier', shipment.carrier], ['Current status', shipment.status],
+      ['Estimated delivery', shipment.estimated_delivery ? formatDate(shipment.estimated_delivery) : 'Not available'],
+      ['Last updated', formatDate(shipment.updated_at || shipment.created_at)]
+    ];
+    const overview = fields.map(([label, value]) =>
+      `<dt>${esc(label)}</dt><dd>${esc(value || '—')}</dd>`
+    ).join('');
+    const history = events.length ? events.map(event => `
+      <li><strong>${esc(event.status || 'Shipment update')}</strong>
+      <div>${esc(event.location || '')}</div><div>${esc(event.description || '')}</div>
+      <small>${esc(formatDate(event.created_at))}</small></li>`
+    ).join('') : '<li>No tracking events have been added yet.</li>';
+
+    root.innerHTML = `<h2>Shipment overview</h2><dl>${overview}</dl>
+      <h2>Tracking history</h2><ol class="timeline">${history}</ol>`;
+  } catch (error) {
+    console.error('Shipment lookup error:', error);
+    showError('We could not retrieve this shipment. Please try again shortly or contact <a href="mailto:support@custom.international">support</a>.');
+  }
+}
+
+loadShipment();
 </script></body></html>
