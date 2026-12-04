@@ -1,101 +1,138 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Shipment details | Custom International</title>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Shipment tracking | Custom International</title>
 <style>
-:root{--navy:#102a43;--gold:#d9ad32;--pale:#f2f6f9;--ink:#263746;--line:#dce4ec}*{box-sizing:border-box}body{margin:0;background:var(--pale);color:var(--ink);font:16px/1.65 Arial,sans-serif}.top{background:#0b2035;color:#fff;padding:10px 5%;font-size:13px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}header{background:#fff;border-bottom:1px solid var(--line);padding:18px 5%}.brand{font-weight:700;color:var(--navy);font-size:20px}.brand small{display:block;font-size:11px;font-weight:400;color:#657789}nav{background:#fff;border-bottom:1px solid var(--line);padding:12px 5%}nav a{color:var(--navy);text-decoration:none;margin-right:22px;font-size:14px}main{max-width:900px;margin:34px auto;padding:0 18px}.back{display:inline-block;color:var(--navy);text-decoration:none;font-weight:700;margin-bottom:18px}h1{font-family:Georgia,serif;font-size:clamp(30px,5vw,44px);font-weight:500;color:var(--navy);margin:0 0 6px}.subtitle{color:#64748b;margin:0 0 22px}.panel{background:#fff;border:1px solid var(--line);border-radius:9px;padding:25px;box-shadow:0 10px 28px rgba(20,38,61,.06)}.sample{background:#fff9e8;border:1px solid #ead99b;color:#6a571b;border-radius:5px;padding:9px 12px;font-size:12px;font-weight:700;letter-spacing:.03em;margin-bottom:20px}h2{color:var(--navy);font-size:21px;margin:22px 0 12px}h2:first-of-type{margin-top:0}dl{display:grid;grid-template-columns:minmax(130px,220px) 1fr;gap:11px 16px;margin:0}dt{font-weight:700}dd{margin:0}.timeline{list-style:none;padding:0;margin:0;border-left:2px solid #d9e3ec}.timeline li{position:relative;padding:0 0 20px 22px;margin-left:12px}.timeline li:before{content:"";position:absolute;left:-7px;top:5px;width:12px;height:12px;border-radius:50%;background:var(--gold);border:2px solid white;box-shadow:0 0 0 1px var(--gold)}.next{background:#f5f8fb;border-left:4px solid var(--gold);padding:15px 17px;border-radius:3px}.error{padding:18px;background:#fff;border:1px solid var(--line);border-radius:8px}footer{margin-top:45px;background:#0b2035;color:#fff;padding:24px 5%;text-align:center;font-size:13px}footer a{color:#f6dc83}@media(max-width:600px){.panel{padding:18px}dl{grid-template-columns:1fr;gap:3px}dd{margin-bottom:10px}nav a{margin-right:12px}}
-</style></head><body>
-<div class="top"><span>Custom International · International Trade &amp; Shipment Support</span><span>✉ support@custom.international</span></div><header><div class="brand">Custom International<small>International trade &amp; shipment support</small></div></header><nav><a href="index.html">Home</a><a href="track.html">Track shipment</a><a href="index.html#countries">Countries</a><a href="index.html#contact">Contact</a></nav>
-<main><a class="back" href="track.html">← Back to tracking</a><h1>Shipment details</h1><p class="subtitle">Shipment progress information for the reference you entered.</p><div class="panel" id="details" aria-live="polite">Loading shipment details…</div></main><footer>Custom International · <a href="mailto:support@custom.international">support@custom.international</a></footer>
+:root{--navy:#102a43;--navy2:#0b2035;--gold:#c7a04b;--pale:#f3f6fa;--ink:#263746;--muted:#68798a;--line:#dce4ec;--white:#fff}
+*{box-sizing:border-box}
+body{margin:0;background:var(--pale);color:var(--ink);font:15px/1.6 Arial,sans-serif}
+.top{background:var(--navy2);color:#fff;padding:9px 5%;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:13px}
+header{background:#fff;padding:22px 5%;border-bottom:1px solid var(--line)}
+.brand{font-size:22px;font-weight:800;color:var(--navy);letter-spacing:.2px}
+.brand small{display:block;font-size:12px;font-weight:400;color:var(--muted);letter-spacing:0}
+nav{background:#fff;border-bottom:1px solid var(--line);padding:12px 5%}
+nav a{color:var(--navy);text-decoration:none;margin-right:22px;font-weight:600;font-size:14px}
+main{max-width:980px;margin:34px auto;padding:0 18px 30px}
+.back{display:inline-block;color:var(--navy);text-decoration:none;font-weight:700;margin-bottom:18px}
+h1{font:500 clamp(30px,5vw,43px)/1.2 Georgia,serif;color:var(--navy);margin:0 0 8px}
+.subtitle{color:var(--muted);margin:0 0 24px}
+.panel{background:#fff;border:1px solid var(--line);border-radius:13px;padding:24px;margin-bottom:18px;box-shadow:0 8px 25px rgba(16,42,67,.045)}
+.section-title{font-size:19px;color:var(--navy);margin:0 0 17px}
+.codebar{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center;background:#f7f9fc;border:1px solid var(--line);padding:13px 16px;border-radius:9px;margin-bottom:20px}
+.codebar strong{color:var(--navy);letter-spacing:.5px;overflow-wrap:anywhere}
+.status{display:inline-block;background:#e8f1f8;color:#17466c;padding:5px 12px;border-radius:30px;font-size:13px;font-weight:700}
+.people{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.person{border:1px solid var(--line);border-radius:10px;padding:17px;background:#fff}
+.person .label{font-size:12px;text-transform:uppercase;letter-spacing:.7px;color:var(--muted);font-weight:700}
+.person .name{font-size:19px;font-weight:700;color:var(--navy);margin-top:4px;overflow-wrap:anywhere}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.field{border-bottom:1px solid #edf1f5;padding:0 0 11px}
+.field .label{font-size:12px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.45px}
+.field .value{font-weight:600;color:var(--ink);margin-top:3px;overflow-wrap:anywhere}
+.gallery{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:13px}
+.photo{margin:0;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#f8fafc}
+.photo img{display:block;width:100%;height:210px;object-fit:cover;background:#edf2f7}
+.photo figcaption{padding:9px 11px;font-size:13px;color:var(--muted)}
+.timeline{list-style:none;padding:0;margin:0;border-left:2px solid #dce5ee}
+.timeline li{position:relative;padding:0 0 22px 23px;margin-left:12px}
+.timeline li:before{content:"";position:absolute;left:-7px;top:5px;width:12px;height:12px;border-radius:50%;background:var(--gold);border:2px solid #fff;box-shadow:0 0 0 1px var(--gold)}
+.timeline li:last-child{padding-bottom:0}
+.timeline strong{color:var(--navy)}
+.timeline small{display:block;color:var(--muted);margin-top:3px}
+.notice{padding:17px;background:#fff;border:1px solid var(--line);border-radius:9px}
+footer{background:var(--navy2);color:#fff;text-align:center;padding:24px 5%;font-size:13px}
+footer a{color:#f0d58a}
+@media(max-width:620px){.panel{padding:18px}.people,.grid{grid-template-columns:1fr}nav a{margin-right:12px}.photo img{height:230px}}
+</style>
+</head>
+<body>
+<div class="top"><span>Custom International · International Trade &amp; Shipment Support</span><span>✉ support@custom.international</span></div>
+<header><div class="brand">CUSTOM INTERNATIONAL<small>International trade &amp; shipment support</small></div></header>
+<nav><a href="index.html">Home</a><a href="track.html">Track shipment</a><a href="index.html#countries">Countries</a><a href="index.html#contact">Contact</a></nav>
+<main>
+<a class="back" href="track.html">← Back to tracking</a>
+<h1>Shipment tracking</h1>
+<p class="subtitle">View shipment information and the latest recorded progress updates.</p>
+<div id="details" class="notice" aria-live="polite">Retrieving shipment information…</div>
+</main>
+<footer>Custom International · <a href="mailto:support@custom.international">support@custom.international</a></footer>
 <script>
 const SUPABASE_URL = 'https://ngtdxfxddfohbelwohnv.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_hzosLf8ek59Xxs7Mos5qIQ_EEvPJ-78';
-
 const params = new URLSearchParams(location.search);
-const ref = (params.get('ref') || params.get('tracking_code') || '').trim().toUpperCase();
+const trackingCode = (params.get('ref') || params.get('tracking_code') || '').trim();
 const root = document.getElementById('details');
 
-function esc(value) {
-  return String(value ?? '').replace(/[&<>"']/g, char => ({
-    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
-  })[char]);
+function esc(v){return String(v ?? '').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function dateText(v){
+ if(!v)return 'Not available';
+ const d=new Date(v);
+ return Number.isNaN(d.getTime())?esc(v):d.toLocaleString(undefined,{year:'numeric',month:'long',day:'numeric',hour:'2-digit',minute:'2-digit'});
 }
+function field(label,value){return `<div class="field"><div class="label">${esc(label)}</div><div class="value">${esc(value || '—')}</div></div>`;}
+function fail(message){root.innerHTML=`<div class="notice">${message}</div>`;}
 
-function formatDate(value) {
-  if (!value) return '—';
-  const date = new Date(value);
-  return Number.isNaN(date.getTime()) ? esc(value) : date.toLocaleString(undefined, {
-    year: 'numeric', month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit'
+async function load(){
+ if(!trackingCode){fail('No tracking code was provided. <a href="track.html">Return to tracking</a>.');return;}
+ root.textContent='Retrieving shipment information…';
+ const controller=new AbortController();
+ const timeout=setTimeout(()=>controller.abort(),20000);
+ try{
+  const res=await fetch(`${SUPABASE_URL}/rest/v1/rpc/public_track_shipment`,{
+   method:'POST',
+   headers:{apikey:SUPABASE_KEY,Authorization:`Bearer ${SUPABASE_KEY}`,'Content-Type':'application/json',Accept:'application/json'},
+   body:JSON.stringify({p_tracking_code:trackingCode}),
+   signal:controller.signal
   });
+  const body=await res.text();
+  if(!res.ok){console.error('Tracking RPC:',res.status,body);throw new Error(`HTTP ${res.status}`);}
+  const s=body?JSON.parse(body):null;
+  if(!s){fail('No shipment was found for this tracking code. Please check the code and try again, or contact <a href="mailto:support@custom.international">support</a>.');return;}
+
+  const events=Array.isArray(s.events)?s.events:[];
+  const photos=Array.isArray(s.images)?s.images:[];
+  const gallery=photos.length?`<div class="gallery">${photos.map(p=>`
+    <figure class="photo"><a href="${esc(p.url)}" target="_blank" rel="noopener"><img src="${esc(p.url)}" alt="${esc(p.caption || 'Shipment photograph')}" loading="lazy"></a>
+    ${p.caption?`<figcaption>${esc(p.caption)}</figcaption>`:''}</figure>`).join('')}</div>`:
+    '<p style="color:#68798a;margin:0">No shipment photographs have been added yet.</p>';
+
+  const history=events.length?`<ol class="timeline">${events.map(e=>`
+   <li><strong>${esc(e.status || 'Shipment update')}</strong>
+   ${e.location?`<div>${esc(e.location)}</div>`:''}
+   ${e.description?`<div>${esc(e.description)}</div>`:''}
+   <small>${esc(dateText(e.created_at))}</small></li>`).join('')}</ol>`:
+   '<p style="color:#68798a;margin:0">No tracking updates have been added yet.</p>';
+
+  root.className='';
+  root.innerHTML=`
+   <section class="panel">
+    <div class="codebar"><div><div class="label">Tracking reference</div><strong>${esc(s.tracking_code)}</strong></div><span class="status">${esc(s.status || 'Status unavailable')}</span></div>
+    <h2 class="section-title">Sender and receiver</h2>
+    <div class="people">
+     <div class="person"><div class="label">Sender</div><div class="name">${esc(s.sender_name || 'Not provided')}</div></div>
+     <div class="person"><div class="label">Receiver</div><div class="name">${esc(s.receiver_name || 'Not provided')}</div></div>
+    </div>
+   </section>
+   <section class="panel">
+    <h2 class="section-title">Shipment overview</h2>
+    <div class="grid">
+     ${field('Origin',s.origin_country)}
+     ${field('Destination',s.destination_country)}
+     ${field('Carrier',s.carrier)}
+     ${field('Estimated delivery',dateText(s.estimated_delivery))}
+     ${field('Shipment description',s.description)}
+    </div>
+   </section>
+   <section class="panel"><h2 class="section-title">Shipment photographs</h2>${gallery}</section>
+   <section class="panel"><h2 class="section-title">Shipment tracking history</h2>${history}</section>`;
+ }catch(err){
+  console.error(err);
+  fail(err.name==='AbortError'?'The request took too long. Please check your internet connection and try again.':'We could not retrieve this shipment. Please try again shortly or contact <a href="mailto:support@custom.international">support</a>.');
+ }finally{clearTimeout(timeout);}
 }
-
-async function supabaseGet(table, query) {
-  const response = await fetch(`${SUPABASE_URL}/rest/v1/${table}?${query}`, {
-    method: 'GET',
-    headers: {
-      apikey: SUPABASE_KEY,
-      Authorization: `Bearer ${SUPABASE_KEY}`,
-      Accept: 'application/json'
-    }
-  });
-  if (!response.ok) throw new Error(`Supabase request failed: ${response.status}`);
-  return response.json();
-}
-
-function showError(message) {
-  root.innerHTML = `<div class="error">${message}</div>`;
-}
-
-async function loadShipment() {
-  if (!ref) {
-    showError('No tracking code was provided. <a href="track.html">Return to tracking</a>.');
-    return;
-  }
-
-  root.textContent = 'Loading shipment details…';
-  try {
-    const shipmentQuery = new URLSearchParams({
-      select: 'id,tracking_code,sender_name,receiver_name,origin_country,destination_country,description,carrier,status,estimated_delivery,created_at,updated_at',
-      tracking_code: `eq.${ref}`,
-      limit: '1'
-    });
-    const shipments = await supabaseGet('shipments', shipmentQuery.toString());
-    const shipment = shipments[0];
-
-    if (!shipment) {
-      showError('No shipment was found for this tracking code. Please check the code and try again, or contact <a href="mailto:support@custom.international">support</a>.');
-      return;
-    }
-
-    const eventQuery = new URLSearchParams({
-      select: 'status,location,description,created_at',
-      shipment_id: `eq.${shipment.id}`,
-      order: 'created_at.desc'
-    });
-    const events = await supabaseGet('tracking_events', eventQuery.toString());
-
-    const fields = [
-      ['Tracking code', shipment.tracking_code], ['Sender', shipment.sender_name],
-      ['Receiver', shipment.receiver_name], ['Origin', shipment.origin_country],
-      ['Destination', shipment.destination_country], ['Shipment description', shipment.description],
-      ['Carrier', shipment.carrier], ['Current status', shipment.status],
-      ['Estimated delivery', shipment.estimated_delivery ? formatDate(shipment.estimated_delivery) : 'Not available'],
-      ['Last updated', formatDate(shipment.updated_at || shipment.created_at)]
-    ];
-    const overview = fields.map(([label, value]) =>
-      `<dt>${esc(label)}</dt><dd>${esc(value || '—')}</dd>`
-    ).join('');
-    const history = events.length ? events.map(event => `
-      <li><strong>${esc(event.status || 'Shipment update')}</strong>
-      <div>${esc(event.location || '')}</div><div>${esc(event.description || '')}</div>
-      <small>${esc(formatDate(event.created_at))}</small></li>`
-    ).join('') : '<li>No tracking events have been added yet.</li>';
-
-    root.innerHTML = `<h2>Shipment overview</h2><dl>${overview}</dl>
-      <h2>Tracking history</h2><ol class="timeline">${history}</ol>`;
-  } catch (error) {
-    console.error('Shipment lookup error:', error);
-    showError('We could not retrieve this shipment. Please try again shortly or contact <a href="mailto:support@custom.international">support</a>.');
-  }
-}
-
-loadShipment();
-</script></body></html>
+load();
+</script>
+</body>
+</html>
